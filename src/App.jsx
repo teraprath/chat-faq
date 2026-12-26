@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { minTotal, pairKey, pickPair, total } from './pairing.js';
-import { useTwitchJoin } from './useTwitchJoin.js';
+import { useTwitchChat } from './useTwitchChat.js';
 
 const STORAGE_KEY = 'chat-faq';
 const EMPTY = { players: [], pairs: {}, round: 0, current: null };
@@ -49,7 +49,9 @@ export default function App() {
     });
   };
 
-  const connected = useTwitchJoin(channel, (user) => joinOpen && addPlayer(user));
+  const connected = useTwitchChat(channel, ({ user, text }) => {
+    if (joinOpen && /^!join\b/i.test(text)) addPlayer(user);
+  });
 
   const toggle = (id) =>
     setGame((g) => ({

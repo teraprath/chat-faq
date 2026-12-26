@@ -25,3 +25,11 @@ li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8p
 li b { flex: 1; }
 li button { padding: 4px 10px; }
 .paused b, .paused small { opacity: .4; }
+
+/* OBS overlay: transparent, content stays at the edges so the camera stays visible */
+.overlay-body { background: transparent; overflow: hidden; }
+.overlay { position: fixed; inset: 0; }
+.badge { position: absolute; top: 32px; left: 32px; display: flex; flex-direction: column; padding: 14px 22px; border-radius: 18px; background: #2b1d5ce6; font-size: 1.4rem; }
+.badge b { font-size: 2rem; font-weight: 800; }
+.duo { position: absolute; left: 4%; right: 4%; bottom: 64px; display: flex; justify-content: space-between; gap: 24px; }
+.duo .bubble { width: 30%; min-width: 0; font-size: 1.6rem; box-shadow: 0 8px 24px #0006; }
