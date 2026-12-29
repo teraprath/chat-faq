@@ -18,8 +18,15 @@ export default function App() {
   const [undo, setUndo] = useState(null);
   const [reel, setReel] = useState(null);
   const [name, setName] = useState('');
-  const [channelInput, setChannelInput] = useState('');
-  const [channel, setChannel] = useState('');
+  // The channel survives a page reload, so the chat connects again on its own
+  const [channel, setChannel] = useState(() => {
+    try {
+      return localStorage.getItem(`${STORAGE_KEY}-channel`) || '';
+    } catch {
+      return '';
+    }
+  });
+  const [channelInput, setChannelInput] = useState(channel);
   const [joinOpen, setJoinOpen] = useState(true);
   const timer = useRef(null);
   const { players, round, current } = game;
@@ -34,13 +41,30 @@ export default function App() {
     }
   }, [game]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(`${STORAGE_KEY}-channel`, channel);
+    } catch {
+      // Storage is optional
+    }
+  }, [channel]);
+
   useEffect(() => () => clearInterval(timer.current), []);
 
   const addPlayer = (raw, isStreamer = false) => {
     const clean = raw.trim();
     if (!clean) return;
     setGame((g) => {
-      if (g.players.some((p) => p.name.toLowerCase() === clean.toLowerCase())) return g;
+      const old = g.players.find((p) => p.name.toLowerCase() === clean.toLowerCase());
+      if (old) {
+        if (old.active) return g;
+        // A paused player joins again, starting at the current minimum
+        const base = old.base + Math.max(0, minTotal(g.players) - total(old));
+        return {
+          ...g,
+          players: g.players.map((p) => (p.id === old.id ? { ...p, active: true, base, last: g.round } : p)),
+        };
+      }
       const player = {
         id: crypto.randomUUID(), name: clean, isStreamer, active: true,
         base: minTotal(g.players), asked: 0, answered: 0, last: g.round,
@@ -158,7 +182,7 @@ export default function App() {
             placeholder={hasStreamer ? 'Name eines Chatters' : 'Zuerst: Name des Streamers'} />
           <button>Hinzufügen</button>
         </form>
-        <form onSubmit={(e) => { e.preventDefault(); setChannel(channelInput.trim().toLowerCase()); }}>
+        <form onSubmit={(e) => { e.preventDefault(); setChannel(channelInput.trim().toLowerCase().replace(/\/+$/, '').split('/').pop().replace(/^[#@]/, '')); }}>
           <input value={channelInput} onChange={(e) => setChannelInput(e.target.value)}
             placeholder="Twitch-Kanal für !join" />
           <button>Verbinden</button>
