@@ -126,7 +126,8 @@ export default function Overlay({ channel }) {
         round: 0,
         pairs: {},
         current: null,
-        players: g.players.map((p) => ({ ...p, base: 0, asked: 0, answered: 0, last: 0 })),
+        // Removes all chatters, only the streamer stays
+        players: [{ id: channel, name: channel, active: true, base: 0, asked: 0, answered: 0, last: 0 }],
       }));
     }
   });

@@ -113,10 +113,14 @@ export default function App() {
   };
 
   const reset = () => {
+    if (!window.confirm('Wirklich alle Teilnehmer und die Statistik löschen?')) return;
     setUndo(null);
+    // Removes all chatters, only the streamer stays
     setGame((g) => ({
       ...EMPTY,
-      players: g.players.map((p) => ({ ...p, base: 0, asked: 0, answered: 0, last: 0 })),
+      players: g.players
+        .filter((p) => p.isStreamer)
+        .map((p) => ({ ...p, active: true, base: 0, asked: 0, answered: 0, last: 0 })),
     }));
   };
 
@@ -143,7 +147,7 @@ export default function App() {
           {spinning ? 'Dreht…' : 'Drehen'}
         </button>
         <button onClick={revert} disabled={!undo || spinning}>Letzte Runde zurücknehmen</button>
-        <button onClick={reset} disabled={spinning}>Statistik zurücksetzen</button>
+        <button onClick={reset} disabled={spinning}>Alles zurücksetzen</button>
       </div>
       <p className="hint">{activeCount < 2 ? 'Mindestens 2 aktive Teilnehmer nötig.' : `Runde ${round}`}</p>
 
